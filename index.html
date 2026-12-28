@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Madina College for Girls, Samundri</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap">
+<meta name="theme-color" content="#0a6b35">
+<meta property="og:title" content="Madina College for Girls, Samundri">
+<meta property="og:description" content="11th class questions and test papers">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://guftaarahmad.github.io/madina-college/icons/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="brand.css">
+<link rel="stylesheet" href="paper.css">
+<link rel="stylesheet" href="pwa.css">
+</head>
+<body class="making">
+<header>
+  <div class="wrap">
+    <div class="head">
+      <h1><button id="home" type="button">Madina College for Girls <span>Samundri</span></button></h1>
+      <div class="modes" role="group" aria-label="What to do">
+        <button type="button" id="tab-make" aria-pressed="true">Make a test paper</button>
+        <button type="button" id="tab-find" aria-pressed="false">Find questions topic wise</button>
+      </div>
+      <p class="intro">Faisalabad Board 11th class past papers, 2007 to 2026, and practice questions. Only questions still in the 2027 syllabus.</p>
+      <div class="subjects" role="group" aria-label="Subject">
+        <button type="button" data-s="biology">Biology</button>
+        <button type="button" data-s="chemistry">Chemistry</button>
+        <button type="button" data-s="physics">Physics</button>
+      </div>
+      <form id="form" role="search">
+        <input id="q" type="search" autocomplete="off" enterkeyhint="search" aria-label="Topic" placeholder="Type a topic">
+        <button type="submit">Search</button>
+      </form>
+    </div>
+    <div class="crest"><img src="logo.png" width="596" height="579" alt="Madina College crest"></div>
+  </div>
+</header>
+<main class="wrap">
+  <div id="note" class="note" hidden></div>
+  <section id="browse"><p id="status" role="status">Loading questions…</p></section>
+  <section id="found" hidden>
+    <div class="bar">
+      <h2 id="summary" aria-live="polite"></h2>
+      <div class="filters" role="group" aria-label="Question type">
+        <button type="button" data-k="all">All</button>
+        <button type="button" data-k="mcq">MCQs</button>
+        <button type="button" data-k="short">Short</button>
+        <button type="button" data-k="long">Long</button>
+      </div>
+    </div>
+    <div id="list"></div>
+  </section>
+  <section id="maker" hidden>
+    <form id="setup" autocomplete="off">
+      <fieldset><legend>Take questions from</legend><div class="source">
+        <label><input type="radio" name="source" id="source-both" value="both"><span>Both</span></label>
+        <label><input type="radio" name="source" id="source-past" value="past"><span>Past papers</span></label>
+        <label><input type="radio" name="source" id="source-practice" value="practice"><span>Practice questions</span></label>
+      </div></fieldset>
+      <fieldset><legend>Chapters</legend><div id="chapters"></div></fieldset>
+      <fieldset><legend>Questions</legend><div class="kinds">
+        <div>
+          <h3>MCQs<span id="mcq-of"></span></h3>
+          <label class="f">How many<input id="mcq-n" type="number" inputmode="numeric" min="0" max="100"></label>
+          <label class="f">To attempt<input id="mcq-a" type="number" inputmode="numeric" min="1" max="100" placeholder="All"></label>
+          <label class="f">Marks each<input id="mcq-m" type="number" inputmode="numeric" min="1" max="100"></label>
+          <button type="button" class="plain" data-pick="mcq" aria-label="Choose MCQs myself">Choose myself</button>
+        </div>
+        <div>
+          <h3>Short questions<span id="short-of"></span></h3>
+          <label class="f">How many<input id="short-n" type="number" inputmode="numeric" min="0" max="100"></label>
+          <label class="f">To attempt<input id="short-a" type="number" inputmode="numeric" min="1" max="100" placeholder="All"></label>
+          <label class="f">Marks each<input id="short-m" type="number" inputmode="numeric" min="1" max="100"></label>
+          <button type="button" class="plain" data-pick="short" aria-label="Choose Short questions myself">Choose myself</button>
+        </div>
+        <div>
+          <h3>Long questions<span id="long-of"></span></h3>
+          <label class="f">How many<input id="long-n" type="number" inputmode="numeric" min="0" max="100"></label>
+          <label class="f">To attempt<input id="long-a" type="number" inputmode="numeric" min="1" max="100" placeholder="All"></label>
+          <label class="f">Marks each<input id="long-m" type="number" inputmode="numeric" min="1" max="100"></label>
+          <button type="button" class="plain" data-pick="long" aria-label="Choose Long questions myself">Choose myself</button>
+        </div>
+        <div id="num-row">
+          <h3>Numericals<span id="num-of"></span></h3>
+          <label class="f">How many<input id="num-n" type="number" inputmode="numeric" min="0" max="100"></label>
+          <label class="f">To attempt<input id="num-a" type="number" inputmode="numeric" min="1" max="100" placeholder="All"></label>
+          <label class="f">Marks each<input id="num-m" type="number" inputmode="numeric" min="1" max="100"></label>
+          <button type="button" class="plain" data-pick="num" aria-label="Choose Numericals myself">Choose myself</button>
+        </div>
+      </div></fieldset>
+      <fieldset><legend>Top of the paper</legend><div class="details">
+        <label class="f">Test name<input id="title" type="text" maxlength="60"></label>
+        <label class="f">Time allowed<input id="time" type="text" maxlength="20"></label>
+        <label class="f">Date<input id="date" type="date"></label>
+      </div></fieldset>
+      <button type="submit" class="go" id="make">Make test paper</button>
+    </form>
+    <p id="said" role="status"></p>
+    <div id="result" hidden>
+      <div class="bar"><h2>Test paper</h2><div class="saves"><button type="button" class="plain" id="save-key">Save answer key</button><button type="button" class="go" id="save">Save PDF to print</button></div></div>
+      <div id="sheet"></div>
+    </div>
+  </section>
+  <p class="wait" role="status">Loading questions…</p>
+</main>
+<dialog id="pick" aria-labelledby="pick-title">
+  <div class="ph"><h2 id="pick-title"></h2><input id="pick-find" type="search" placeholder="Search these questions" aria-label="Search these questions"></div>
+  <div id="pick-list"></div>
+  <div class="pf"><span id="pick-count" aria-live="polite"></span><button type="button" id="pick-done">Done</button></div>
+</dialog>
+<footer>
+  <div class="wrap">
+    <h2>About these questions</h2>
+    <p>It holds 4,362 questions: 1,990 exam questions from 68 papers (Biology 567, Chemistry 656 and Physics 767) and 2,372 practice questions (Biology 682, Chemistry 910 and Physics 780). Only questions that fit the new Punjab books and the November 2026 smart syllabus are kept.</p>
+  </div>
+</footer>
+<script src="app.js"></script>
+<script src="paper.js"></script>
+<script src="pwa.js"></script>
+</body>
+</html>

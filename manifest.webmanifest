@@ -1,0 +1,19 @@
+{
+  "id": "/madina-college/",
+  "name": "Madina College for Girls, Samundri",
+  "short_name": "Madina College",
+  "description": "Printable test papers and 11th class questions topic wise.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0a6b35",
+  "categories": ["education"],
+  "related_applications": [{"platform": "webapp", "url": "https://guftaarahmad.github.io/madina-college/manifest.webmanifest"}],
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

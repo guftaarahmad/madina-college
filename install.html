@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Madina College app</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a6b35">
+<meta property="og:title" content="Madina College for Girls, Samundri">
+<meta property="og:description" content="Install the college app">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://guftaarahmad.github.io/madina-college/icons/icon-512.png">
+<script>if (matchMedia('(display-mode: standalone)').matches) location.replace('./');</script>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap">
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;display:grid;grid-template-rows:auto 1fr;background:#0a6b35;color:#fff;font:400 18px/1.4 "Anek Latin",system-ui,sans-serif;text-align:center}
+.crest{background:#fff;border-bottom:6px solid #ffd62e;padding:36px 20px 28px}
+.crest img{display:block;margin:auto;width:min(200px,50vw);height:auto}
+main{padding:32px 24px;max-width:460px;width:100%;margin:auto}
+h1{margin:0;font-size:32px;line-height:1.1}
+h1 span{display:block;margin-top:6px;font-size:22px;font-weight:500;color:#ffe14d}
+button{display:block;width:100%;min-height:72px;margin:32px 0 16px;border:0;border-radius:12px;background:#ffd62e;color:#10201a;font:700 25px/1.2 "Anek Latin",system-ui,sans-serif;cursor:pointer}
+button:disabled{opacity:.75}
+button[hidden]{display:none}
+button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+#note{margin:0;min-height:2.8em}
+</style>
+</head>
+<body>
+<div class="crest"><img src="logo.png" width="596" height="579" alt=""></div>
+<main>
+  <h1>Madina College for Girls <span>Samundri</span></h1>
+  <button type="button" id="install">Install app</button>
+  <p id="note" role="status">For Android phones</p>
+</main>
+<script src="pwa.js"></script>
+<script>
+{
+'use strict';
+const button = document.getElementById('install'), note = document.getElementById('note');
+const MENU = 'Tap ⋮ in Chrome, then “Add to Home screen”.';
+let prompt = null, timer = 0;
+function ready(text) {
+  clearTimeout(timer); timer = 0;
+  button.disabled = false; button.textContent = 'Install app'; note.textContent = text || '';
+}
+async function install() {
+  const e = prompt;
+  prompt = null; // each prompt works once; Chrome sends a new one if it is dismissed
+  try {
+    await e.prompt();
+    if ((await e.userChoice).outcome !== 'accepted') return;
+    button.disabled = true; button.textContent = 'Installing…'; note.textContent = '';
+  } catch { prompt = e; ready('Ready. Tap Install app.'); }
+}
+button.addEventListener('click', () => {
+  if (prompt) { install(); return; }
+  if (!('onbeforeinstallprompt' in window) || /; wv\)/.test(navigator.userAgent)) { note.textContent = 'Open this link in Chrome on Android to install.'; return; }
+  // Chrome allows installing only after a tap and about 30 seconds on the page.
+  button.disabled = true; button.textContent = 'Getting ready…'; note.textContent = `Up to 30 seconds. Or: ${MENU}`;
+  timer = setTimeout(() => ready(MENU), 40000);
+});
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); prompt = e;
+  if (!timer) return;
+  if (navigator.userActivation?.isActive) { ready(); install(); } else ready('Ready. Tap Install app.');
+});
+addEventListener('appinstalled', () => { clearTimeout(timer); button.hidden = true; note.textContent = 'Installed. Open it from your home screen.'; });
+navigator.getInstalledRelatedApps?.().then(a => { if (a.length) location.replace('./'); }).catch(() => {});
+}
+</script>
+</body>
+</html>

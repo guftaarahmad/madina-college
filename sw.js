@@ -1,0 +1,73 @@
+'use strict';
+// Offline copy of the app. build_site.py fills in FILES (path: fingerprint), so any change to a
+// file makes a new version. A version is saved completely before it is used.
+const FILES = {
+  "app.js": "64ff2366d0",
+  "brand.css": "7488f1d635",
+  "data/biology.json": "3df85585c6",
+  "data/chemistry.json": "b3abde073d",
+  "data/physics.json": "a7cdb03edb",
+  "data/practice-biology.json": "35398ff30b",
+  "data/practice-chemistry.json": "f4fea7ebfb",
+  "data/practice-physics.json": "6dfdb946d6",
+  "icons/icon-192.png": "8401aba630",
+  "index.html": "f44378ce29",
+  "jspdf.umd.min.js": "e6551fcdc3",
+  "logo.png": "a3dc3a01bf",
+  "manifest.webmanifest": "987592f92a",
+  "paper-bold.ttf": "546d3e4509",
+  "paper-regular.ttf": "86e5898a0b",
+  "paper.css": "c9f4dfeec9",
+  "paper.js": "29187e511d",
+  "pwa.css": "d4dfe8d1e2",
+  "pwa.js": "0fb29a02ac",
+  "style.css": "8373d483c7"
+};
+const VERSION = '76c5169f99';
+const PREFIX = 'madina-app-', CACHE = PREFIX + VERSION, FONTS = 'madina-fonts';
+const SCOPE = new URL('./', self.location.href).href;
+const isFont = url => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(url);
+
+async function save() {
+  const old = (await caches.keys()).filter(k => k.startsWith(PREFIX) && k !== CACHE);
+  const cache = await caches.open(CACHE);
+  await Promise.all(Object.entries(FILES).map(async ([path, mark]) => {
+    // The mark in the address skips stale copies and lets unchanged files be reused.
+    const url = `${SCOPE}${path}?v=${mark}`;
+    if (await cache.match(url)) return;
+    for (const name of old) {
+      const hit = await (await caches.open(name)).match(url);
+      if (hit) { await cache.put(url, hit); return; }
+    }
+    const r = await fetch(url, {cache: 'no-cache'});
+    if (!r.ok) throw new Error(`${r.status} ${url}`);
+    await cache.put(url, r);
+  }));
+}
+async function font(request) {
+  const cache = await caches.open(FONTS), hit = await cache.match(request.url, {ignoreVary: true});
+  if (hit) return hit;
+  const r = await fetch(request.url, {mode: 'cors', credentials: 'omit'});
+  if (r.ok) await cache.put(request.url, r.clone()).catch(() => {});
+  return r;
+}
+
+self.addEventListener('install', e => e.waitUntil(save()));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k.startsWith(PREFIX) && k !== CACHE) await caches.delete(k);
+  await self.clients.claim();
+})()));
+self.addEventListener('message', e => {
+  if (e.data?.type === 'update') self.skipWaiting();
+  // The first visit loads the fonts before this worker is running, so the page names them.
+  if (e.data?.type === 'fonts') e.waitUntil(Promise.all(e.data.urls.filter(isFont).map(url => font({url}).catch(() => {}))));
+});
+self.addEventListener('fetch', e => {
+  const {request} = e;
+  if (request.method !== 'GET') return;
+  if (isFont(request.url)) { e.respondWith(font(request).catch(() => fetch(request))); return; }
+  if (!request.url.startsWith(SCOPE)) return;
+  const path = new URL(request.url).pathname.slice(new URL(SCOPE).pathname.length) || 'index.html';
+  if (!Object.hasOwn(FILES, path)) return;
+  e.respondWith(caches.open(CACHE).then(c => c.match(`${SCOPE}${path}?v=${FILES[path]}`)).then(hit => hit || fetch(request)));
+});
