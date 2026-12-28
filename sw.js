@@ -3,7 +3,7 @@
 // file makes a new version. A version is saved completely before it is used.
 const FILES = {
   "app.js": "64ff2366d0",
-  "brand.css": "7488f1d635",
+  "brand.css": "6e4a53e6c7",
   "data/biology.json": "3df85585c6",
   "data/chemistry.json": "b3abde073d",
   "data/physics.json": "a7cdb03edb",
@@ -11,19 +11,20 @@ const FILES = {
   "data/practice-chemistry.json": "f4fea7ebfb",
   "data/practice-physics.json": "6dfdb946d6",
   "icons/icon-192.png": "8401aba630",
-  "index.html": "f44378ce29",
+  "index.html": "24b314223b",
   "jspdf.umd.min.js": "e6551fcdc3",
   "logo.png": "a3dc3a01bf",
   "manifest.webmanifest": "987592f92a",
+  "name-ur.svg": "48cd302d3b",
   "paper-bold.ttf": "546d3e4509",
   "paper-regular.ttf": "86e5898a0b",
-  "paper.css": "c9f4dfeec9",
+  "paper.css": "3f16bc62d4",
   "paper.js": "29187e511d",
-  "pwa.css": "d4dfe8d1e2",
+  "pwa.css": "6aed7ed2e8",
   "pwa.js": "0fb29a02ac",
   "style.css": "8373d483c7"
 };
-const VERSION = '76c5169f99';
+const VERSION = '61e10b5beb';
 const PREFIX = 'madina-app-', CACHE = PREFIX + VERSION, FONTS = 'madina-fonts';
 const SCOPE = new URL('./', self.location.href).href;
 const isFont = url => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(url);
