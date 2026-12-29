@@ -22,7 +22,30 @@ header .subjects button[aria-pressed=true]{background:#fff;border-color:#fff;col
 header form{margin:14px auto 0;max-width:560px}
 form input{color:#10201a}form input::placeholder{color:#566b60}
 form button{background:#ffd62e;color:#10201a}
+/* Home page: two choices and the totals. The other pages show neither the intro line nor the totals. */
+.home .modes,.home .subjects,body:not(.home) .intro,body:not(.home) #start,.home #back{display:none}
+#start h2{margin:0 0 14px;font-size:24px;line-height:1.2}
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.choices button{display:flex;flex-direction:column;align-items:flex-start;padding:24px;border:2px solid var(--link);border-radius:14px;background:var(--tint);text-align:start}
+.choices button:hover{box-shadow:0 0 0 2px var(--link)}
+.choices strong{font-size:26px;line-height:1.2}
+.choices span{margin:8px 0 18px;color:var(--soft)}
+.choices b{margin-top:auto;padding:9px 20px;border-radius:8px;background:var(--brick);color:#fff;font-weight:600}
+.choices i{font-style:normal}
+.inside{margin-top:28px;padding:22px 24px;border:1px solid var(--line);border-radius:14px}
+#start .inside h2{margin-bottom:6px;font-size:21px}
+.inside p{margin:0;max-width:75ch;color:var(--soft)}
+.inside dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0 0}
+.inside dt{color:var(--soft);font-size:15px}
+.inside dd{margin:0;font-size:24px;font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+#back{min-height:44px;margin:-14px 0 10px;color:var(--link);font-weight:600}
+#back:hover{text-decoration:underline}
 @media(max-width:640px){
+.choices{grid-template-columns:minmax(0,1fr);gap:14px}
+.choices button{padding:18px}
+.choices strong{font-size:22px}
+.choices span{margin:6px 0 14px}
+.inside{margin-top:22px;padding:18px}
 header .wrap{padding-block:20px 22px}
 .mast{grid-template-columns:minmax(0,1fr) 102px;gap:10px}
 h1{grid-column:1}

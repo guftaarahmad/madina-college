@@ -1,7 +1,7 @@
 /* Test paper maker */
 @font-face{font-family:Paper;src:url(paper-regular.ttf)}
 @font-face{font-family:Paper;font-weight:700;src:url(paper-bold.ttf)}
-.making #form,.making #browse,.making #found,.making #note{display:none!important}
+:is(.making,.home) :is(#form,#browse,#found,#note){display:none!important}
 body:not(.making) #maker,.wait{display:none}
 .making #maker[hidden]+.wait{display:block}
 #setup{display:block;max-width:none}
@@ -78,7 +78,7 @@ legend{padding:0;margin-bottom:10px;font-size:22px;font-weight:700;line-height:1
 .blanks{flex-wrap:wrap}.blanks .name{flex:1 0 100%}
 }
 @media print{
-header,footer,#setup,#said,#result .bar,.tools,#note{display:none!important}
+header,#start,#back,#setup,#said,#result .bar,.tools,#note{display:none!important}
 main,#sheet{padding:0;margin:0;max-width:none;border:0}
 #sheet ol>li{break-inside:avoid}#sheet h4{break-after:avoid}
 }

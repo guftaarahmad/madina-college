@@ -19,14 +19,14 @@
 <link rel="stylesheet" href="paper.css">
 <link rel="stylesheet" href="pwa.css">
 </head>
-<body class="making">
+<body class="home">
 <header>
   <div class="wrap">
     <div class="mast">
       <h1><button id="home" type="button"><img src="name-ur.svg" width="5003" height="1430" alt="مدینہ کالج سمندری" lang="ur"><span class="en">Madina College for Girls, Samundri</span></button></h1>
       <div class="crest"><img src="logo.png" width="596" height="579" alt="Madina College crest"></div>
     </div>
-    <p class="intro">Faisalabad Board 11th class past papers, 2007 to 2026, and practice questions. Only questions still in the 2027 syllabus.</p>
+    <p class="intro">Question bank and test paper maker for Faisalabad Board 11th class Biology, Chemistry and Physics, following the 2027 smart syllabus.</p>
     <div class="modes" role="group" aria-label="What to do">
       <button type="button" id="tab-make" aria-pressed="true">Make a test paper</button>
       <button type="button" id="tab-find" aria-pressed="false">Find questions topic wise</button>
@@ -43,6 +43,19 @@
   </div>
 </header>
 <main class="wrap">
+  <section id="start">
+    <h2>What do you want to do?</h2>
+    <div class="choices">
+      <button type="button" id="go-make"><strong>Make a test paper</strong><span>Choose subject, chapters and question types, then print a ready paper.</span><b>Start <i aria-hidden="true">→</i></b></button>
+      <button type="button" id="go-find"><strong>Find questions topic wise</strong><span>Pick a subject and topic to see previous exam paper questions.</span><b>Start <i aria-hidden="true">→</i></b></button>
+    </div>
+    <div class="inside">
+      <h2>What is inside: 4,362 questions</h2>
+      <p>1,990 previous exam paper questions, from 68 Faisalabad Board papers (2007 to 2026), and 2,372 practice questions. Only topics still in the 2027 smart syllabus are included.</p>
+      <dl><div><dt>Biology</dt><dd>1,249</dd></div><div><dt>Chemistry</dt><dd>1,566</dd></div><div><dt>Physics</dt><dd>1,547</dd></div></dl>
+    </div>
+  </section>
+  <button type="button" id="back"><span aria-hidden="true">←</span> Home</button>
   <div id="note" class="note" hidden></div>
   <section id="browse"><p id="status" role="status">Loading questions…</p></section>
   <section id="found" hidden>
@@ -115,12 +128,6 @@
   <div id="pick-list"></div>
   <div class="pf"><span id="pick-count" aria-live="polite"></span><button type="button" id="pick-done">Done</button></div>
 </dialog>
-<footer>
-  <div class="wrap">
-    <h2>About these questions</h2>
-    <p>It holds 4,362 questions: 1,990 exam questions from 68 papers (Biology 567, Chemistry 656 and Physics 767) and 2,372 practice questions (Biology 682, Chemistry 910 and Physics 780). Only questions that fit the new Punjab books and the November 2026 smart syllabus are kept.</p>
-  </div>
-</footer>
 <script src="app.js"></script>
 <script src="paper.js"></script>
 <script src="pwa.js"></script>

@@ -383,8 +383,23 @@ function current() {
   let last = ''; try { last = localStorage.getItem('fsd-subject'); } catch {}
   return [location.hash.slice(1).split('-')[0], last].find(s => NAMES[s]) || S;
 }
-async function show(on, s) {
+// The page is kept in the address (?make, ?find or nothing for the home page) so that the phone's
+// Back button works. A link that names a topic opens the finder.
+function where() {
+  const v = location.search.slice(1);
+  return v === 'make' || v === 'find' ? v : /^#[a-z]+-\d/.test(location.hash) ? 'find' : 'home';
+}
+let fixed = false; // true where the address cannot be changed, as in some embedded previews
+function open(view) {
+  const url = view === 'home' ? `${location.pathname}#${current()}` : `?${view}${location.hash}`;
+  if (view !== where()) try { history.pushState(null, '', url); } catch { fixed = true; }
+  show(view); scrollTo({top: 0, behavior: 'instant'});
+  (view === 'home' ? $('home') : $('back')).focus({preventScroll: true});
+}
+async function show(view, s) {
+  const on = view === 'make';
   document.body.classList.toggle('making', on);
+  document.body.classList.toggle('home', view === 'home');
   $('tab-find').setAttribute('aria-pressed', !on); $('tab-make').setAttribute('aria-pressed', on);
   if (!on) return;
   S = s || current(); say('');
@@ -398,10 +413,19 @@ async function show(on, s) {
     getTools().catch(() => {});
   } catch (e) { console.error(e); $('maker').hidden = false; say('The questions could not be loaded. Check your connection and choose the subject again.'); }
 }
-$('tab-find').addEventListener('click', () => show(false));
-$('tab-make').addEventListener('click', () => show(true));
-$('home').addEventListener('click', () => show(true));
-document.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => { if (document.body.classList.contains('making')) show(true, b.dataset.s); }));
+['make', 'find'].forEach(v => ['tab-', 'go-'].forEach(b => $(b + v).addEventListener('click', () => open(v))));
+$('home').addEventListener('click', () => open('home'));
+$('back').addEventListener('click', () => $('home').click()); // app.js clears the topic on the same click
+// Opening a topic adds a step, so Back returns to the list of topics.
+document.addEventListener('click', e => { if (e.target.closest('[data-t]')) try { history.pushState(null, '', location.href); } catch {} }, true);
+addEventListener('popstate', () => {
+  if (fixed) return;
+  const view = where();
+  // Going back to the home page keeps the subject that was chosen last.
+  if (view === 'home') try { history.replaceState(null, '', `${location.pathname}#${current()}`); } catch {}
+  show(view);
+});
+document.querySelectorAll('[data-s]').forEach(b => b.addEventListener('click', () => { if (document.body.classList.contains('making')) show('make', b.dataset.s); }));
 
 $('chapters').addEventListener('change', e => {
   const boxes = [...$('chapters').querySelectorAll('input')], all = boxes.shift();
@@ -457,6 +481,5 @@ $('pick-find').addEventListener('input', e => {
 });
 $('pick-done').addEventListener('click', () => $('pick').close());
 
-// Start on the test paper, unless the link names a topic.
-show(!/^#[a-z]+-\d/.test(location.hash));
+show(where());
 }
