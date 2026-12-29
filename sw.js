@@ -7,9 +7,9 @@ const FILES = {
   "data/biology.json": "3df85585c6",
   "data/chemistry.json": "b3abde073d",
   "data/physics.json": "a7cdb03edb",
-  "data/practice-biology.json": "35398ff30b",
-  "data/practice-chemistry.json": "f4fea7ebfb",
-  "data/practice-physics.json": "6dfdb946d6",
+  "data/practice-biology.json": "8bb52d73c1",
+  "data/practice-chemistry.json": "fc96e595a9",
+  "data/practice-physics.json": "fb28e53ab4",
   "icons/icon-192.png": "8401aba630",
   "index.html": "24b314223b",
   "jspdf.umd.min.js": "e6551fcdc3",
@@ -24,7 +24,7 @@ const FILES = {
   "pwa.js": "0fb29a02ac",
   "style.css": "8373d483c7"
 };
-const VERSION = '61e10b5beb';
+const VERSION = '6fc2eb7a1f';
 const PREFIX = 'madina-app-', CACHE = PREFIX + VERSION, FONTS = 'madina-fonts';
 const SCOPE = new URL('./', self.location.href).href;
 const isFont = url => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(url);
