@@ -11,7 +11,7 @@ const KINDS = ['mcq', 'short', 'long', 'num'];
 const LABEL = {mcq: 'MCQs', short: 'Short questions', long: 'Long questions', num: 'Numericals'};
 const lower = k => k === 'mcq' ? 'MCQs' : LABEL[k].toLowerCase();
 const ROMAN = ['', 'i', 'ii', 'iii', 'iv', 'v', 'vi', 'vii', 'viii', 'ix'];
-const roman = n => (n >= 100 ? 'c' : '') + ((n %= 100) >= 90 ? 'xc' : n >= 50 ? 'l' + 'x'.repeat((n - n % 10 - 50) / 10) : n >= 40 ? 'xl' : 'x'.repeat((n - n % 10) / 10)) + ROMAN[n % 10];
+const roman = n => 'c'.repeat(n / 100) + ((n %= 100) >= 90 ? 'xc' : n >= 50 ? 'l' + 'x'.repeat((n - n % 10 - 50) / 10) : n >= 40 ? 'xl' : 'x'.repeat((n - n % 10) / 10)) + ROMAN[n % 10];
 const STORE = 'madina-paper';
 
 const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
@@ -36,8 +36,8 @@ const st = {
 };
 // Numbers, marks and time for one subject. Only Physics papers have separate numericals.
 const fresh = s => ({
-  time: '1 hour', mcq: {n: 10, a: '', m: 1}, short: {n: 6, a: '', m: 2},
-  long: s === 'physics' ? {n: 1, a: '', m: 5} : {n: 2, a: '', m: 4}, num: {n: s === 'physics' ? 1 : 0, a: '', m: 3},
+  time: '1 hour', mcq: {n: 10, m: 1}, short: {n: 6, m: 2},
+  long: s === 'physics' ? {n: 1, m: 5} : {n: 2, m: 4}, num: {n: s === 'physics' ? 1 : 0, m: 3},
 });
 const set = () => st.sets[S] ||= fresh(S);
 const kinds = () => S === 'physics' ? KINDS : KINDS.slice(0, 3);
@@ -139,14 +139,12 @@ function paper() {
   kinds().forEach(k => {
     const qs = items(k).map(id => D.by[id]);
     if (!qs.length) return;
-    const {a, m} = set()[k], answer = a ? Math.min(a, qs.length) : qs.length, marks = answer * m;
+    const {m} = set()[k], marks = qs.length * m;
     total += marks;
-    const some = answer < qs.length;
-    const ask = k === 'mcq' ? (some ? `Choose the correct option for any ${answer} of these.` : 'Choose the correct option.')
-      : k === 'short' ? (some ? `Write short answers to any ${answer} questions.` : 'Write short answers to these questions.')
-      : k === 'num' ? (some ? `Solve any ${answer} of these numericals.` : `Solve ${qs.length > 1 ? 'these numericals' : 'this numerical'}.`)
-      : some ? `Answer any ${answer} of these questions in detail.` : `Answer ${qs.length > 1 ? 'these questions' : 'this question'} in detail.`;
-    parts.push({k, qs, ask: `Q${parts.length + 1}. ${ask}`, sum: `(${answer} × ${m} = ${marks})`});
+    const many = qs.length > 1;
+    const ask = k === 'mcq' ? 'Choose the correct option.' : k === 'short' ? `Write ${many ? 'short answers to these questions' : 'a short answer to this question'}.`
+      : k === 'num' ? `Solve ${many ? 'these numericals' : 'this numerical'}.` : `Answer ${many ? 'these questions' : 'this question'} in detail.`;
+    parts.push({k, qs, ask: `Q${parts.length + 1}. ${ask}`, sum: `(${qs.length} × ${m} = ${marks})`});
   });
   const all = Object.keys(D.chapters), used = new Set(parts.flatMap(p => p.qs.map(q => q.c))), ch = all.filter(c => used.has(c));
   const facts = [['Subject', NAMES[S]], ['Class', CLASS], ['Time', set().time.trim()], ['Total marks', String(total)]].filter(f => f[1]);
@@ -168,10 +166,10 @@ function form() {
   $('num-row').hidden = S !== 'physics';
   document.querySelectorAll('[name=source]').forEach(b => { b.checked = b.value === st.source; });
   counts();
-  kinds().forEach(k => { const s = set()[k]; $(k + '-n').value = s.n; $(k + '-a').value = s.a; $(k + '-m').value = s.m; });
+  kinds().forEach(k => { const s = set()[k]; $(k + '-n').value = s.n; $(k + '-m').value = s.m; });
   $('title').value = st.title; $('time').value = set().time; $('date').value = st.date;
 }
-function counts() { kinds().forEach(k => { $(k + '-of').textContent = `${count(k)} available`; }); }
+function counts() { kinds().forEach(k => { const n = count(k); $(k + '-of').textContent = n; $(k + '-n').max = n; }); }
 function sheet() {
   const on = any();
   $('result').hidden = !on;
@@ -440,11 +438,19 @@ $('setup').addEventListener('input', e => {
   if (e.target.name === 'source') { st.source = e.target.value; counts(); keep(); return; }
   if (f && set()[k]) {
     const v = Math.floor(Math.abs(+e.target.value)) || 0;
-    set()[k][f] = f === 'n' ? Math.min(v, 100) : v ? Math.min(v, 100) : f === 'a' ? '' : 1;
+    set()[k][f] = f === 'n' ? Math.min(v, count(k)) : Math.min(v, 100) || 1;
   } else if (e.target.id === 'time') set().time = e.target.value;
   else if (['title', 'date'].includes(e.target.id)) st[e.target.id] = e.target.value;
   else return;
   keep(); sheet();
+});
+// Asking for more than there are puts the largest possible number in the box.
+$('setup').addEventListener('change', e => {
+  const [k, f] = e.target.id.split('-');
+  if (f !== 'n' || !D) return;
+  const max = count(k), over = +e.target.value > max;
+  if (over) e.target.value = max;
+  say(over ? `Only ${max} ${lower(k)} available here, so the number was set to ${max}.` : '');
 });
 $('setup').addEventListener('submit', e => {
   e.preventDefault();
