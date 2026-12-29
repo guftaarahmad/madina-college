@@ -19,12 +19,12 @@ const FILES = {
   "paper-bold.ttf": "546d3e4509",
   "paper-regular.ttf": "86e5898a0b",
   "paper.css": "5191c4c056",
-  "paper.js": "c393510585",
+  "paper.js": "1b1480e2fd",
   "pwa.css": "7010a5d0b3",
   "pwa.js": "0fb29a02ac",
   "style.css": "8373d483c7"
 };
-const VERSION = '22ba9ab3cf';
+const VERSION = '2e6608f935';
 const PREFIX = 'madina-app-', CACHE = PREFIX + VERSION, FONTS = 'madina-fonts';
 const SCOPE = new URL('./', self.location.href).href;
 const isFont = url => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(url);

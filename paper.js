@@ -101,34 +101,57 @@ function shuffle(a) {
   for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-// Take turns between chapters so that every chosen chapter gets a fair share.
-function draw(k, n) {
-  const by = {};
-  const seen = new Set;
-  shuffle(clean(k)).forEach(q => { if (!seen.has(q.g)) { seen.add(q.g); (by[q.c] ||= []).push(q); } });
-  const out = [];
-  let lists = shuffle(Object.values(by));
-  while (out.length < n && lists.length) {
-    for (const l of lists) if (out.length < n) out.push(l.pop());
-    lists = lists.filter(l => l.length);
+// Take turns between chapters, and inside a chapter between its topics (q.t, the book section), so that
+// every chosen chapter gets a fair share and as many topics as possible are covered.
+// inPaper counts the topics already used by the other question types of the same paper.
+function draw(k, n, inPaper) {
+  const by = {}, here = {}, seen = new Set, out = [];
+  shuffle(clean(k)).forEach(q => {
+    const l = (by[q.c] ||= {})[q.t] ||= [];
+    if (!l.some(x => x.g === q.g)) l.push(q);
+  });
+  let left = shuffle(Object.values(by));
+  while (out.length < n && left.length) {
+    left = left.filter(topics => {
+      if (out.length >= n) return false;
+      for (const t in topics) if (!(topics[t] = topics[t].filter(q => !seen.has(q.g))).length) delete topics[t];
+      const t = least(Object.keys(topics), here, inPaper);
+      if (!t) return false;
+      const q = topics[t].pop();
+      out.push(q); seen.add(q.g); here[t] = (here[t] || 0) + 1;
+      return true;
+    });
   }
+  Object.keys(here).forEach(t => { inPaper[t] = (inPaper[t] || 0) + here[t]; });
   return shuffle(out).map(q => q.id);
 }
+// The topic used least in this question type, then least in the whole paper, then by chance.
+const least = (topics, here, inPaper) => shuffle(topics).sort((a, b) => (here[a] || 0) - (here[b] || 0) || (inPaper[a] || 0) - (inPaper[b] || 0))[0];
 function make() {
-  const few = [];
+  const few = [], inPaper = {};
   kinds().forEach(k => {
     const want = set()[k].n;
-    const got = st.items[S][k] = draw(k, want);
+    const got = st.items[S][k] = draw(k, want, inPaper);
     if (got.length < want) few.push(`${got.length} ${got.length === 1 ? LABEL[k].slice(0, -1) : LABEL[k]}`.replace(/S|L|N/, c => c.toLowerCase()));
   });
   return few;
 }
+const changed = new Set; // questions already changed away, so that Change keeps offering new ones
 function swap(k, i) {
   const list = items(k), old = D.by[list[i]], used = new Set(list.map(id => D.by[id].g));
   const free = clean(k).filter(q => !used.has(q.g));
-  const near = free.filter(q => q.c === old.c), from = near.length ? near : free;
-  if (!from.length) return false;
-  list[i] = from[Math.floor(Math.random() * from.length)].id;
+  const near = free.filter(q => q.c === old.c), any = near.length ? near : free;
+  if (!any.length) return false;
+  changed.add(old.g);
+  const fresh = any.filter(q => !changed.has(q.g)), from = fresh.length ? fresh : any;
+  const here = {}, inPaper = {};
+  kinds().forEach(x => items(x).forEach((id, j) => {
+    if (x === k && j === i) return;
+    const {t} = D.by[id];
+    inPaper[t] = (inPaper[t] || 0) + 1; if (x === k) here[t] = (here[t] || 0) + 1;
+  }));
+  const t = least([...new Set(from.map(q => q.t))], here, inPaper);
+  list[i] = shuffle(from.filter(q => q.t === t))[0].id;
   return true;
 }
 
