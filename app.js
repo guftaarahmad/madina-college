@@ -43,7 +43,7 @@ function partName(q) {
 
 async function load(s) {
   if (!cache[s]) {
-    const r = await fetch(`data/${s}.json`);
+    const r = await fetch(`data/${s}.json`, {cache: 'no-store'});
     if (!r.ok) throw new Error(r.status);
     const d = await r.json();
     d.count = {};

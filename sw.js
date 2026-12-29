@@ -1,74 +1,23 @@
 'use strict';
-// Offline copy of the app. build_site.py fills in FILES (path: fingerprint), so any change to a
-// file makes a new version. A version is saved completely before it is used.
-const FILES = {
-  "app.js": "64ff2366d0",
-  "brand.css": "648704e416",
-  "data/biology.json": "3df85585c6",
-  "data/chemistry.json": "b3abde073d",
-  "data/physics.json": "a7cdb03edb",
-  "data/practice-biology.json": "8bb52d73c1",
-  "data/practice-chemistry.json": "fc96e595a9",
-  "data/practice-physics.json": "fb28e53ab4",
-  "icons/icon-192.png": "8401aba630",
-  "index.html": "1f9878af56",
-  "jspdf.umd.min.js": "e6551fcdc3",
-  "logo.png": "a3dc3a01bf",
-  "manifest.webmanifest": "987592f92a",
-  "name-ur.svg": "48cd302d3b",
-  "paper-bold.ttf": "546d3e4509",
-  "paper-regular.ttf": "86e5898a0b",
-  "paper.css": "5191c4c056",
-  "paper.js": "1b1480e2fd",
-  "pwa.css": "7010a5d0b3",
-  "pwa.js": "0fb29a02ac",
-  "style.css": "8373d483c7"
-};
-const VERSION = '2e6608f935';
-const PREFIX = 'madina-app-', CACHE = PREFIX + VERSION, FONTS = 'madina-fonts';
-const SCOPE = new URL('./', self.location.href).href;
-const isFont = url => /^https:\/\/fonts\.(googleapis|gstatic)\.com\//.test(url);
+// The app is online only at the college's request: this worker saves nothing on the device.
+// It is here because Chrome may offer "Install app" only when there is one, to show a plain message when
+// the app cannot open, and to delete the offline copy that versions before 29 Dec 2026 saved.
+const note = (title, text) => new Response(`<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Madina College</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;padding:24px;background:#0a6b35;color:#fff;font:18px/1.5 system-ui,sans-serif;text-align:center}h1{margin:0;font-size:26px;line-height:1.2}p{margin:0}a{justify-self:center;padding:14px 28px;border-radius:10px;background:#ffd62e;color:#10201a;font-weight:700;text-decoration:none}</style>
+<h1>${title}</h1><p>${text}</p><a href="./">Try again</a></html>`, {status: 503, headers: {'Content-Type': 'text/html; charset=utf-8'}});
 
-async function save() {
-  const old = (await caches.keys()).filter(k => k.startsWith(PREFIX) && k !== CACHE);
-  const cache = await caches.open(CACHE);
-  await Promise.all(Object.entries(FILES).map(async ([path, mark]) => {
-    // The mark in the address skips stale copies and lets unchanged files be reused.
-    const url = `${SCOPE}${path}?v=${mark}`;
-    if (await cache.match(url)) return;
-    for (const name of old) {
-      const hit = await (await caches.open(name)).match(url);
-      if (hit) { await cache.put(url, hit); return; }
-    }
-    const r = await fetch(url, {cache: 'no-cache'});
-    if (!r.ok) throw new Error(`${r.status} ${url}`);
-    await cache.put(url, r);
-  }));
-}
-async function font(request) {
-  const cache = await caches.open(FONTS), hit = await cache.match(request.url, {ignoreVary: true});
-  if (hit) return hit;
-  const r = await fetch(request.url, {mode: 'cors', credentials: 'omit'});
-  if (r.ok) await cache.put(request.url, r.clone()).catch(() => {});
-  return r;
-}
-
-self.addEventListener('install', e => e.waitUntil(save()));
+self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil((async () => {
-  for (const k of await caches.keys()) if (k.startsWith(PREFIX) && k !== CACHE) await caches.delete(k);
+  // Other apps share this web address, so only this app's copies are deleted.
+  const old = (await caches.keys()).filter(k => k.startsWith('madina-'));
+  for (const k of old) await caches.delete(k);
   await self.clients.claim();
+  // Pages that are open from the deleted copy load again from the internet.
+  if (old.length) (await self.clients.matchAll({type: 'window'})).forEach(c => c.navigate(c.url).catch(() => {}));
 })()));
-self.addEventListener('message', e => {
-  if (e.data?.type === 'update') self.skipWaiting();
-  // The first visit loads the fonts before this worker is running, so the page names them.
-  if (e.data?.type === 'fonts') e.waitUntil(Promise.all(e.data.urls.filter(isFont).map(url => font({url}).catch(() => {}))));
-});
 self.addEventListener('fetch', e => {
-  const {request} = e;
-  if (request.method !== 'GET') return;
-  if (isFont(request.url)) { e.respondWith(font(request).catch(() => fetch(request))); return; }
-  if (!request.url.startsWith(SCOPE)) return;
-  const path = new URL(request.url).pathname.slice(new URL(SCOPE).pathname.length) || 'index.html';
-  if (!Object.hasOwn(FILES, path)) return;
-  e.respondWith(caches.open(CACHE).then(c => c.match(`${SCOPE}${path}?v=${FILES[path]}`)).then(hit => hit || fetch(request)));
+  if (e.request.mode !== 'navigate') return;
+  e.respondWith(fetch(e.request, {cache: 'no-store'}).then(
+    r => r.status === 404 ? note('The app is not available', 'It has been turned off or moved. Please ask the college.') : r,
+    () => note('No internet connection', 'This app works online only. Connect to the internet and try again.')));
 });

@@ -1,3 +1,0 @@
-#update{position:fixed;z-index:50;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:16px;align-items:center;width:max-content;max-width:calc(100% - 28px);padding:8px 8px 8px 18px;border-radius:12px;background:#10201a;color:#fff;box-shadow:0 8px 28px #0006}
-#update button{min-height:44px;padding:0 18px;border-radius:8px;background:#ffd62e;color:#10201a;font-weight:600}
-@media print{#update{display:none}}

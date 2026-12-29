@@ -61,7 +61,7 @@ function alike(a, b) {
 }
 async function load(s) {
   if (!cache[s]) {
-    const get = async f => { const r = await fetch(f); if (!r.ok) throw new Error(f); return r.json(); };
+    const get = async f => { const r = await fetch(f, {cache: 'no-store'}); if (!r.ok) throw new Error(f); return r.json(); };
     const [d, extra] = await Promise.all([get(`data/${s}.json`), get(`data/practice-${s}.json`)]);
     d.by = {};
     const groups = {}, chapter = {};
